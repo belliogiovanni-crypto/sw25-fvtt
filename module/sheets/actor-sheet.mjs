@@ -13,6 +13,7 @@ import { Util } from "../helpers/utils.mjs";
 import { DamageSupporter } from "../helpers/damagesupport.mjs";
 import { preparePackageChecks } from "../helpers/packagechecks.mjs";
 import { areaNote } from "../helpers/areas.mjs";
+import { weakAccuracyBonus } from "../helpers/weakpoint.mjs";
 
 /**
  * Extend the basic ActorSheet with some very simple modifications
@@ -993,10 +994,21 @@ export class SW25ActorSheet extends foundry.appv1.sheets.ActorSheet {
       const rollData = this.actor.getRollData();
       const checktype = dataset.checktype ? dataset.checktype.split(",") : "";
 
-      let roll = new Roll(dataset.roll, rollData);
+      // Weak point "Accuracy +X" of the targets (melee/ranged accuracy only).
+      let rollFormula = dataset.roll;
+      let weakNote = "";
+      if (targetTokens && dataset.resist === game.i18n.localize("SW25.Resist.Check.Dodge")) {
+        const weak = weakAccuracyBonus(targetTokens);
+        if (weak) {
+          rollFormula += `+${weak}`;
+          weakNote = ` [${game.i18n.localize("SW25.Monster.Weakness")} +${weak}]`;
+        }
+      }
+
+      let roll = new Roll(rollFormula, rollData);
       await roll.evaluate();
 
-      let label = dataset.label ? `${dataset.label}` : "";
+      let label = dataset.label ? `${dataset.label}${weakNote}` : weakNote;
 
       let chatresuse;
       if (dataset.resuse) {

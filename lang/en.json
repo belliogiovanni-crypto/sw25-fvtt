@@ -1007,6 +1007,7 @@
         "system.attributes.decay.magic.element.physical.mithril": "Mithril M-Dmg res"
       },
       "Chat": {
+        "weakpoint": "Weak Point",
         "and": "And",
         "or": "Or",
         "Barbarous": "Barbarous",
@@ -1126,6 +1127,14 @@
   },
 
   "SETTING": {
+
+    "numberTokens": {
+
+      "name": "Number identical monsters",
+
+      "hint": "When a scene holds two or more unlinked tokens of the same monster or NPC, each gets a number at the end of its name (Renguard 1, Renguard 2...) and a number badge on the token, so they can be told apart when targeting and applying damage. Tokens renamed by hand are left alone."
+
+    },
     "actorDeleteGuard": {
       "name": "Protect world actors from deletion",
       "hint": "Every deletion of world actors (one or many, from the sidebar, a folder, a module or a macro) needs an extra confirmation that lists the actors and where the deletion came from. Every deletion, confirmed or blocked, is whispered to the GMs and written to the console."

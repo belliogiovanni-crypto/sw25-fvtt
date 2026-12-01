@@ -25,6 +25,8 @@ import { targetRollDialog, targetSelectDialog } from "./helpers/dialogs.mjs";
 import { preparePolyglot } from "./helpers/sw25languageprovider.mjs";
 import { Migrator } from "./helpers/migrator.mjs";
 import { registerDeleteGuard } from "./helpers/delete-guard.mjs";
+import { registerTokenNumbers } from "./helpers/token-numbers.mjs";
+import { registerWeakPointSync } from "./helpers/weakpoint.mjs";
 
 // Export variable.
 export const rpt = {};
@@ -572,6 +574,8 @@ Hooks.once("ready", async function () {
   });
   effectMndResPC = game.settings.get("sw25", "effectMndResPC");
   registerDeleteGuard();
+  registerTokenNumbers();
+  registerWeakPointSync();
   game.settings.register("sw25", "factionInitiative", {
     name: game.i18n.localize("SETTING.factionInitiative.name"),
     hint: game.i18n.localize("SETTING.factionInitiative.hint"),

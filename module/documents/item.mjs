@@ -5,6 +5,7 @@ import { powerRoll } from "../helpers/powerroll.mjs";
 import { mpCost, hpCost } from "../helpers/mpcost.mjs";
 import { DamageSupporter } from "../helpers/damagesupport.mjs";
 import { Util } from "../helpers/utils.mjs";
+import { weakAccuracyBonus, isAccuracyRoll } from "../helpers/weakpoint.mjs";
 
 import {
   effectVitResPC,
@@ -2826,14 +2827,29 @@ export class SW25Item extends Item {
         baseformula = this.system.checkformula2;
       if (this.system.clickitem == "dice3")
         baseformula = this.system.checkformula3;
-      let formula = baseformula + "+" + this.system.checkbase;
+      // dice1/2/3 use their own check value (they used to roll with checkbase).
+      const checkbaseN = {
+        dice1: this.system.checkbase1,
+        dice2: this.system.checkbase2,
+        dice3: this.system.checkbase3,
+      }[this.system.clickitem];
+      let formula = baseformula + "+" + (checkbaseN ?? this.system.checkbase);
+      // Weak point "Accuracy +X" of the targets.
+      let weakNote = "";
+      if (targetTokens && isAccuracyRoll(this, this.system.clickitem)) {
+        const weak = weakAccuracyBonus(targetTokens);
+        if (weak) {
+          formula += `+${weak}`;
+          weakNote = ` [${game.i18n.localize("SW25.Monster.Weakness")} +${weak}]`;
+        }
+      }
 
       let roll = new Roll(formula, rollData);
       await roll.evaluate();
 
       let chatData = {
         speaker: speaker,
-        flavor: label,
+        flavor: label + weakNote,
         rollMode: rollMode,
         rolls: [roll],
       };
