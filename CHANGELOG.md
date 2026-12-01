@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 2.4.1-v14.18 (unofficial)
+- New: identical monsters are numbered. When a scene holds two or more unlinked tokens of the same monster or NPC, each gets a number at the end of its name (Renguard 1, Renguard 2...) and a number badge on the token, so they can be told apart in the target dialog, in roll cards and in damage cards. Tokens renamed by hand are left alone. World setting "Number identical monsters" (on by default).
+- New: the monster weak point is applied automatically once its box is ticked on the monster sheet:
+  - "Accuracy +X" is added to melee/ranged accuracy checks against it (sheet accuracy, weapon and monster accuracy rolls with that target selected);
+  - "Physical damage +X" / "Magic damage +X" is added when physical / magic damage is applied to it;
+  - "<element> damage +X" is added when damage of that element is applied to it;
+  - the bonus is listed in the damage card. "HP Recovery Damage" weak points are still resolved by hand.
+  Ticking or unticking the box on one token does the same on every token of that monster in the scene and on its world actor.
+- Fix: monster abilities rolled by clicking their name with "dice 1/2/3" used the wrong check value (the generic check value instead of that row's value).
+- Fix: applying damage with no target selected and closing the target dialog no longer throws an error.
+
+## 2.4.1-v14.17 (unofficial)
+- Fix: the roll buttons of an item chat card (Check, Accuracy, Damage, Evasion...) rolled with the world actor instead of the token that posted the card. For an unlinked token (most monsters) its own Active Effects, such as a -4 penalty, showed on the sheet but were left out of the roll. The buttons now use the speaking token's actor. Monster Knowledge and Initiative rolls from the sheet also use the sheet's own actor.
+
+## 2.4.1-v14.16 (unofficial)
+- Protection for world actors (setting "Protect world actors from deletion", on by default). Every deletion of world actors needs an extra confirmation that lists the actors and says where it came from (sidebar, folder, a module or a macro). Deletions made in one go are grouped in a single dialog. Deleting an actor folder "with its contents" asks the same way. Every deletion, confirmed or refused, is whispered to the GMs and written to the console, so an unexpected mass deletion can be traced. Compendium actors and token actors are not affected.
+
 ## 2.4.1-v14.15 (unofficial)
 - Macro bar: dragging an owned item (spell, weapon, ability...) onto the macro bar now always creates the system item macro, with the item icon, that rolls the item. Before, the drop handler was asynchronous, so the core also created its own "Display <item>" macro in the same slot and players often ended up with that one. Players without the "Create Script Macros" permission get a warning instead of a broken macro.
 - MP/HP cost buttons (chat card and sheet): no token on the canvas is needed any more. One selected token still pays; with nothing selected, the caster of the card (or the sheet's actor) pays if the user owns it, then the user's own character. Owners update their own MP/HP directly; otherwise the GM applies it through the socket, finding the actor by UUID, so it also works when the GM is on another scene. The target-count (x N), ±1 and cancel buttons on the MP card follow the same actor.

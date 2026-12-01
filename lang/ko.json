@@ -972,6 +972,7 @@
         "system.attributes.decay.magic.element.physical.mithril": "은제 무기/마D 경감"
       },
       "Chat": {
+        "weakpoint": "약점",
         "and": "그리고",
         "or": "또는",
         "Barbarous": "야만족",
@@ -1091,6 +1092,14 @@
   },
 
   "SETTING": {
+
+    "numberTokens": {
+
+      "name": "같은 몬스터에 번호 붙이기",
+
+      "hint": "같은 몬스터/NPC의 연결되지 않은 토큰이 장면에 2개 이상 있으면 이름 끝에 번호를 붙이고 토큰에 번호를 표시하여, 대상 선택과 대미지 적용 시 구분할 수 있게 합니다. 직접 이름을 바꾼 토큰은 그대로 둡니다."
+
+    },
     "jrpgTheme": {
       "name": "JRPG 시트 테마",
       "hint": "캐릭터·몬스터·NPC·아이템 시트를 레트로 JRPG 스타일로 꾸밉니다(외형만 변경). 끄면 원래 스타일로 돌아갑니다."

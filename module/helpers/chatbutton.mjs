@@ -4,13 +4,17 @@ import { mpCost, hpCost, applyCostValue } from "./mpcost.mjs";
 import { targetRollDialog, targetSelectDialog } from "../helpers/dialogs.mjs";
 import { DamageSupporter } from "../helpers/damagesupport.mjs";
 import { Util } from "./utils.mjs";
+import { weakAccuracyBonus, isAccuracyRoll, weakDamageBonus } from "./weakpoint.mjs";
 
 /**
  * Execute  chat button click event and return the result.
  */
 export async function chatButton(chatMessage, buttonType) {
-  const actorId = chatMessage.speaker.actor;
-  const actor = game.actors.get(actorId);
+  // Use the speaking token's actor when there is one: for an unlinked token (most monsters) the
+  // world actor does not carry the token's own Active Effects, HP or item changes.
+  const actor =
+    ChatMessage.getSpeakerActor?.(chatMessage.speaker) ??
+    game.actors.get(chatMessage.speaker.actor);
   const itemId = chatMessage.flags?.sw25?.itemid;
   const item = actor ? actor.items.get(itemId) : null;
 
@@ -320,6 +324,14 @@ export async function chatButton(chatMessage, buttonType) {
       }
 
       let formula = baseformula + "+" + checkbase;
+      // Weak point "Accuracy +X" of the targets.
+      if (targetTokens && isAccuracyRoll(item, buttonType)) {
+        const weak = weakAccuracyBonus(targetTokens);
+        if (weak) {
+          formula += `+${weak}`;
+          label += ` [${game.i18n.localize("SW25.Monster.Weakness")} +${weak}]`;
+        }
+      }
 
       let roll = new Roll(formula, rollData);
       await roll.evaluate();
@@ -1369,10 +1381,10 @@ export async function chatButton(chatMessage, buttonType) {
         }
         const title = `${type} - ${chatMessage.flavor}`;
         const selectedTokens = await targetSelectDialog(title);
-        selectedTokens.forEach((token) => game.user.targets.add(token));
-        if (!selectedTokens) {
+        if (!selectedTokens?.length) {
           return;
         }
+        selectedTokens.forEach((token) => game.user.targets.add(token));
       }
 
       const targetTokenIds = [];
@@ -1430,6 +1442,28 @@ export async function chatButton(chatMessage, buttonType) {
         buttonType
       );
       resultValue = result ? result.total : resultValue;
+
+      // Weak point of the target, when its box is ticked.
+      const weak = weakDamageBonus(targetActor, buttonType, tags);
+      let weakResult = result;
+      if (weak) {
+        weakResult = result ?? {
+          base: resultValue,
+          damageType: buttonType.replace("button", ""),
+          bonus: 0,
+          resist: 0,
+          total: resultValue,
+          detail: [],
+          elementAnalysis: {
+            magic: { selected: null, elements: [] },
+            physical: { selected: null, elements: [] },
+          },
+        };
+        weakResult.bonus += weak.value;
+        weakResult.total += weak.value;
+        weakResult.detail.push({ type: "weakPoint", key: "weakpoint", bonus: weak.value, decay: 0, value: weak.value });
+        resultValue += weak.value;
+      }
 
       if (buttonType == "buttonpd") {
         resultHP = targetHP - Math.max(0, resultValue - targetPP);
@@ -1501,7 +1535,7 @@ export async function chatButton(chatMessage, buttonType) {
             type: buttonType,
             beforeValue: beforeValue,
             afterValue: afterValue,
-            result: result,
+            result: weakResult,
           },
         },
       };
@@ -1515,7 +1549,7 @@ export async function chatButton(chatMessage, buttonType) {
           beforeValue: beforeValue,
           afterValue: afterValue,
           isView: isView,
-          result: result,
+          result: weakResult,
         }
       );
 
