@@ -1601,7 +1601,7 @@ export class SW25ActorSheet extends foundry.appv1.sheets.ActorSheet {
     event.preventDefault();
 
     const actorId = this.actor.id;
-    const actor = game.actors.get(actorId);
+    const actor = this.actor;
 
     let checkName = game.settings.get("sw25", "effectMKnowPC");
     let inputName = "";
@@ -1678,7 +1678,7 @@ export class SW25ActorSheet extends foundry.appv1.sheets.ActorSheet {
     event.preventDefault();
 
     const actorId = this.actor.id;
-    const actor = game.actors.get(actorId);
+    const actor = this.actor;
 
     let checkName = game.settings.get("sw25", "effectInitPC");
     let inputName = "";

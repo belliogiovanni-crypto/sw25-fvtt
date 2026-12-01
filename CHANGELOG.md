@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2.4.1-v14.17 (unofficial)
+- Fix: the roll buttons of an item chat card (Check, Accuracy, Damage, Evasion...) rolled with the world actor instead of the token that posted the card. For an unlinked token (most monsters) its own Active Effects, such as a -4 penalty, showed on the sheet but were left out of the roll. The buttons now use the speaking token's actor. Monster Knowledge and Initiative rolls from the sheet also use the sheet's own actor.
+
 ## 2.4.1-v14.16 (unofficial)
 - Protection for world actors (setting "Protect world actors from deletion", on by default). Every deletion of world actors needs an extra confirmation that lists the actors and says where it came from (sidebar, folder, a module or a macro). Deletions made in one go are grouped in a single dialog. Deleting an actor folder "with its contents" asks the same way. Every deletion, confirmed or refused, is whispered to the GMs and written to the console, so an unexpected mass deletion can be traced. Compendium actors and token actors are not affected.
 

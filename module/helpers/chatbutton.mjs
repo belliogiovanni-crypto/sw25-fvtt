@@ -9,8 +9,11 @@ import { Util } from "./utils.mjs";
  * Execute  chat button click event and return the result.
  */
 export async function chatButton(chatMessage, buttonType) {
-  const actorId = chatMessage.speaker.actor;
-  const actor = game.actors.get(actorId);
+  // Use the speaking token's actor when there is one: for an unlinked token (most monsters) the
+  // world actor does not carry the token's own Active Effects, HP or item changes.
+  const actor =
+    ChatMessage.getSpeakerActor?.(chatMessage.speaker) ??
+    game.actors.get(chatMessage.speaker.actor);
   const itemId = chatMessage.flags?.sw25?.itemid;
   const item = actor ? actor.items.get(itemId) : null;
 
