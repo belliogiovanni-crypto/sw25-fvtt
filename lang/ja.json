@@ -24,6 +24,9 @@
     "Spells": "魔法",
     "Effects": "バフ",
     "Effectslong": "バフ・デバフ",
+    "EffectDuration": {
+      "Ended": "効果時間終了"
+    },
     "Customs": "カスタム項目",
     "Description": "説明",
     "Details": "詳細",

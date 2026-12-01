@@ -24,6 +24,9 @@
     "Spells": "마법",
     "Effects": "버프",
     "Effectslong": "버프, 디버프",
+    "EffectDuration": {
+      "Ended": "효과 시간 종료"
+    },
     "Customs": "커스텀 항목",
     "Description": "설명",
     "Details": "상세",

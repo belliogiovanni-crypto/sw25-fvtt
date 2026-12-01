@@ -50,6 +50,9 @@
     "Spells": "Spells",
     "Effects": "Effects",
     "Effectslong": "Effects",
+    "EffectDuration": {
+      "Ended": "Effects ended (duration over)"
+    },
     "Customs": "Customs",
     "Description": "Description",
     "Details": "Details",

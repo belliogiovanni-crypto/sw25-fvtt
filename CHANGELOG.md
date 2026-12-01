@@ -8,6 +8,7 @@
   - "<element> damage +X" is added when damage of that element is applied to it;
   - the bonus is listed in the damage card. "HP Recovery Damage" weak points are still resolved by hand.
   Ticking or unticking the box on one token does the same on every token of that monster in the scene and on its world actor.
+- New: effects applied from an item's "Apply effects" button (spells, techniques, evocations...) keep track of who applied them. A round duration counts down at the start of that character's turn and the effect is removed when it runs out, with a chat note (CR I p.122, p.165). Applying an effect with the same name to the same target replaces the old one instead of stacking (CR I p.166).
 - Fix: monster abilities rolled by clicking their name with "dice 1/2/3" used the wrong check value (the generic check value instead of that row's value).
 - Fix: applying damage with no target selected and closing the target dialog no longer throws an error.
 

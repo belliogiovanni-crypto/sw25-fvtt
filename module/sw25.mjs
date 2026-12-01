@@ -27,6 +27,7 @@ import { Migrator } from "./helpers/migrator.mjs";
 import { registerDeleteGuard } from "./helpers/delete-guard.mjs";
 import { registerTokenNumbers } from "./helpers/token-numbers.mjs";
 import { registerWeakPointSync } from "./helpers/weakpoint.mjs";
+import { registerEffectDurations, applyEffectsToActor } from "./helpers/effect-duration.mjs";
 
 // Export variable.
 export const rpt = {};
@@ -576,6 +577,7 @@ Hooks.once("ready", async function () {
   registerDeleteGuard();
   registerTokenNumbers();
   registerWeakPointSync();
+  registerEffectDurations();
   game.settings.register("sw25", "factionInitiative", {
     name: game.i18n.localize("SETTING.factionInitiative.name"),
     hint: game.i18n.localize("SETTING.factionInitiative.hint"),
@@ -991,22 +993,12 @@ Hooks.once("ready", async function () {
       );
       const target = targetTokens.map((token) => token.actor);
       const targetEffects = data.targetEffects;
-      const orgActor = data.orgActor;
-      const orgId = data.orgId;
-      target.forEach((targetActor) => {
-        targetEffects.forEach((effect) => {
-          const transferEffect = foundry.utils.duplicate(effect);
-          transferEffect.disabled = false;
-          transferEffect.sourceName = orgActor;
-          transferEffect.flags = {
-            sw25: {
-              sourceName: orgActor,
-              sourceId: `Actor.${orgId}`,
-            },
-          };
-          targetActor.createEmbeddedDocuments("ActiveEffect", [transferEffect]);
-        });
-      });
+      const caster = { name: data.orgActor, id: data.orgId, uuid: data.casterUuid ?? null };
+      (async () => {
+        for (const targetActor of target) {
+          await applyEffectsToActor(targetActor, targetEffects, caster);
+        }
+      })();
     }
 
     // Update chat
