@@ -500,7 +500,8 @@ export class SW25Actor extends Actor {
     let actorEffects = actorData.effects;
     let itemEffects = [];
     this.items.forEach((item) => {
-      itemEffects.push(...item.effects);
+      // Only effects that apply to the owner ("Transfer to actor" on).
+      itemEffects.push(...item.effects.filter((e) => e.transfer));
     });
     let allEffects = [...actorEffects, ...itemEffects];
 
@@ -611,7 +612,8 @@ export class SW25Actor extends Actor {
     let actorEffects = actorData.effects;
     let itemEffects = [];
     this.items.forEach((item) => {
-      itemEffects.push(...item.effects);
+      // Only effects that apply to the owner ("Transfer to actor" on).
+      itemEffects.push(...item.effects.filter((e) => e.transfer));
     });
     let allEffects = [...actorEffects, ...itemEffects];
     let activeEffects = allEffects.filter(
@@ -771,7 +773,8 @@ export class SW25Actor extends Actor {
     let actorEffects = actorData.effects;
     let itemEffects = [];
     this.items.forEach((item) => {
-      itemEffects.push(...item.effects);
+      // Only effects that apply to the owner ("Transfer to actor" on).
+      itemEffects.push(...item.effects.filter((e) => e.transfer));
     });
     let allEffects = [...actorEffects, ...itemEffects];
 
