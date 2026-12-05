@@ -24,6 +24,15 @@
     "Spells": "마법",
     "Effects": "버프",
     "Effectslong": "버프, 디버프",
+    "EffectChip": {
+      "Hint": "토큰으로 드래그하여 효과 부여, 또는 클릭하여 대상에게 부여",
+      "NoTarget": "효과를 토큰으로 드래그하거나, 대상을 지정한 뒤 클릭하세요.",
+      "NoToken": "효과를 토큰 위에 놓으세요.",
+      "NoGM": "소유하지 않은 토큰에 효과를 부여하려면 GM이 접속해 있어야 합니다."
+    },
+    "EffectDuration": {
+      "Ended": "효과 시간 종료"
+    },
     "Customs": "커스텀 항목",
     "Description": "설명",
     "Details": "상세",

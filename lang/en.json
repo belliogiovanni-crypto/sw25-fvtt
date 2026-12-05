@@ -50,6 +50,15 @@
     "Spells": "Spells",
     "Effects": "Effects",
     "Effectslong": "Effects",
+    "EffectChip": {
+      "Hint": "Drag onto a token to give it this effect, or click to give it to your targets",
+      "NoTarget": "Drag the effect onto a token, or target one or more tokens and click it.",
+      "NoToken": "Drop the effect onto a token.",
+      "NoGM": "A GM must be online to give effects to tokens you do not own."
+    },
+    "EffectDuration": {
+      "Ended": "Effects ended (duration over)"
+    },
     "Customs": "Customs",
     "Description": "Description",
     "Details": "Details",

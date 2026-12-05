@@ -5,6 +5,7 @@ import { targetRollDialog, targetSelectDialog } from "../helpers/dialogs.mjs";
 import { DamageSupporter } from "../helpers/damagesupport.mjs";
 import { Util } from "./utils.mjs";
 import { weakAccuracyBonus, isAccuracyRoll, weakDamageBonus } from "./weakpoint.mjs";
+import { applyEffectsToActor } from "./effect-duration.mjs";
 
 /**
  * Execute  chat button click event and return the result.
@@ -366,6 +367,7 @@ export async function chatButton(chatMessage, buttonType) {
 
       chatData.flags = {
         sw25: {
+          effectItem: item?.uuid,
           total: chatTotal,
           apply: chatapply,
           rolls: roll,
@@ -495,6 +497,7 @@ export async function chatButton(chatMessage, buttonType) {
 
       chatData.flags = {
         sw25: {
+          effectItem: item?.uuid,
           formula: chatFormula,
           tooltip: await roll.fakeResult.getTooltip(),
           power: chatPower,
@@ -1569,10 +1572,10 @@ export async function chatButton(chatMessage, buttonType) {
     if (targetTokens.size === 0) {
       const title = `${item.name} (${game.i18n.localize("SW25.Effectslong")})`;
       const selectedTokens = await targetSelectDialog(title);
-      selectedTokens.forEach((token) => game.user.targets.add(token));
-      if (!selectedTokens) {
+      if (!selectedTokens?.length) {
         return;
       }
+      selectedTokens.forEach((token) => game.user.targets.add(token));
     }
 
     // Target Actor
@@ -1581,7 +1584,7 @@ export async function chatButton(chatMessage, buttonType) {
       targetActors.push(token.actor);
 
       // Actor name stock for chat message
-      const actorName = token.actor.name;
+      const actorName = token.document.name;
       targetActorName.push({ actorName });
     });
 
@@ -1593,28 +1596,19 @@ export async function chatButton(chatMessage, buttonType) {
 
     // Apply
     const targetTokenId = Array.from(targetTokens, (target) => target.id);
+    const caster = { name: orgActor, id: orgId, uuid: actor.uuid };
     if (game.user.isGM) {
-      targetActors.forEach((targetActor) => {
-        targetEffects.forEach((effect) => {
-          const transferEffect = foundry.utils.duplicate(effect);
-          transferEffect.disabled = false;
-          transferEffect.sourceName = orgActor;
-          transferEffect.flags = {
-            sw25: {
-              sourceName: orgActor,
-              sourceId: `Actor.${orgId}`,
-            },
-          };
-          targetActor.createEmbeddedDocuments("ActiveEffect", [transferEffect]);
-        });
-      });
+      for (const targetActor of targetActors) {
+        await applyEffectsToActor(targetActor, targetEffects, caster);
+      }
     } else {
       game.socket.emit("system.sw25", {
         method: "applyEffect",
         targetTokens: targetTokenId,
-        targetEffects: targetEffects,
+        targetEffects: targetEffects.map((e) => e.toObject()),
         orgActor: orgActor,
         orgId: orgId,
+        casterUuid: actor.uuid,
       });
     }
 

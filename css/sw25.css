@@ -3675,3 +3675,43 @@ input[type=checkbox]:disabled + .checkbox--label:focus {
 li.sw25-faction-header { list-style: none; padding: 2px 8px; margin-top: 4px; font-weight: bold; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid currentColor; opacity: 0.85; }
 li.sw25-faction-header.sw25-faction-pc { color: #1f5f8b; }
 li.sw25-faction-header.sw25-faction-enemy { color: #b02a00; }
+
+/* Effect chips in chat: drag onto a token or click to give the effect */
+.sw25-effect-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.sw25-effect-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 2px;
+  border: 1px solid #7a5a2a;
+  border-radius: 12px;
+  background: rgba(122, 90, 42, 0.15);
+  font-size: 0.85em;
+  cursor: grab;
+  user-select: none;
+}
+.sw25-effect-chip:hover {
+  background: rgba(122, 90, 42, 0.3);
+  text-shadow: none;
+}
+.sw25-effect-chip img {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  flex: 0 0 18px;
+}
+.sw25-effect-chip em {
+  font-style: normal;
+  font-size: 0.8em;
+  opacity: 0.75;
+}
+.sw25-effect-given img {
+  vertical-align: middle;
+  border: none;
+}

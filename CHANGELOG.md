@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2.4.1-v14.19 (unofficial)
+- New: effect chips in chat, in the style of PF2e. When an item with effects meant for others (spells, techniques, evocations, monster abilities... with "Transfer to actor" off) is posted or rolled in chat, each effect appears under the message as a chip with its name, icon and round duration. Drag a chip onto a token to give it the effect, or click it to give it to the tokens you are targeting. A short chat line says who received it. Players can give effects to tokens they do not own: the request goes to the GM.
+- The effect durations from the previous entry (caster's turn countdown, no stacking) were committed after the v14.18 release was built, so they ship with this version.
+
 ## 2.4.1-v14.18 (unofficial)
 - New: identical monsters are numbered. When a scene holds two or more unlinked tokens of the same monster or NPC, each gets a number at the end of its name (Renguard 1, Renguard 2...) and a number badge on the token, so they can be told apart in the target dialog, in roll cards and in damage cards. Tokens renamed by hand are left alone. World setting "Number identical monsters" (on by default).
 - New: the monster weak point is applied automatically once its box is ticked on the monster sheet:
@@ -8,6 +12,7 @@
   - "<element> damage +X" is added when damage of that element is applied to it;
   - the bonus is listed in the damage card. "HP Recovery Damage" weak points are still resolved by hand.
   Ticking or unticking the box on one token does the same on every token of that monster in the scene and on its world actor.
+- New: effects applied from an item's "Apply effects" button (spells, techniques, evocations...) keep track of who applied them. A round duration counts down at the start of that character's turn and the effect is removed when it runs out, with a chat note (CR I p.122, p.165). Applying an effect with the same name to the same target replaces the old one instead of stacking (CR I p.166).
 - Fix: monster abilities rolled by clicking their name with "dice 1/2/3" used the wrong check value (the generic check value instead of that row's value).
 - Fix: applying damage with no target selected and closing the target dialog no longer throws an error.
 
