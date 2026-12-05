@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2.4.1-v14.20 (unofficial)
+- Fix: the modifier summary on the sheet (and the Defense / Damage Reduction totals shown next to them) counted every effect on the actor's items, including those meant for others ("Transfer to actor" off), such as a Conjurer's Dark Mist or Enchant Weapon. The caster's sheet then listed modifiers it did not really have. The summary now counts only effects that actually apply to the owner. Rolls were not affected.
+
 ## 2.4.1-v14.19 (unofficial)
 - New: effect chips in chat, in the style of PF2e. When an item with effects meant for others (spells, techniques, evocations, monster abilities... with "Transfer to actor" off) is posted or rolled in chat, each effect appears under the message as a chip with its name, icon and round duration. Drag a chip onto a token to give it the effect, or click it to give it to the tokens you are targeting. A short chat line says who received it. Players can give effects to tokens they do not own: the request goes to the GM.
 - The effect durations from the previous entry (caster's turn countdown, no stacking) were committed after the v14.18 release was built, so they ship with this version.
