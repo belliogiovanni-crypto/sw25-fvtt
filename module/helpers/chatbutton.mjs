@@ -367,6 +367,7 @@ export async function chatButton(chatMessage, buttonType) {
 
       chatData.flags = {
         sw25: {
+          effectItem: item?.uuid,
           total: chatTotal,
           apply: chatapply,
           rolls: roll,
@@ -496,6 +497,7 @@ export async function chatButton(chatMessage, buttonType) {
 
       chatData.flags = {
         sw25: {
+          effectItem: item?.uuid,
           formula: chatFormula,
           tooltip: await roll.fakeResult.getTooltip(),
           power: chatPower,

@@ -2806,6 +2806,7 @@ export class SW25Item extends Item {
       chatData.flags = {
         sw25: {
           itemid: item._id,
+          effectItem: item.uuid,
         },
       };
 
@@ -2905,6 +2906,7 @@ export class SW25Item extends Item {
 
       chatData.flags = {
         sw25: {
+          effectItem: this.uuid,
           total: chatTotal,
           orgtotal: chatTotal,
           formula: roll.formula,
@@ -3047,6 +3049,7 @@ export class SW25Item extends Item {
 
       chatData.flags = {
         sw25: {
+          effectItem: this.uuid,
           formula: chatFormula,
           tooltip: await roll.fakeResult.getTooltip(),
           power: chatPower,
