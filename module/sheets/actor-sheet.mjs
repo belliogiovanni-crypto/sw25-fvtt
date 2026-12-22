@@ -1,4 +1,4 @@
-import { moveToRevealFolder } from "../helpers/reveal-folder.mjs";
+import { revealActor } from "../helpers/reveal-folder.mjs";
 import {
   onManageActiveEffect,
   prepareActiveEffectCategories,
@@ -1762,17 +1762,9 @@ export class SW25ActorSheet extends foundry.appv1.sheets.ActorSheet {
   async _onChangePermission(event) {
     event.preventDefault();
 
-    const actorId = this.actor.id;
-    const actor = game.actors.get(actorId);
-    if (
-      CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER > this.actor.ownership.default
-    ) {
-      await actor.update({
-        "ownership.default": CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER,
-      });
-    }
-    // Already visible: the update hook did not run, move it here.
-    else await moveToRevealFolder(actor);
+    // A copy goes to the players' folder; the original stays private (see reveal-folder.mjs).
+    const shown = await revealActor(game.actors.get(this.actor.id));
+    if (!shown) return;
 
     const speaker = ChatMessage.getSpeaker({ actor: this.actor });
 
@@ -1781,7 +1773,7 @@ export class SW25ActorSheet extends foundry.appv1.sheets.ActorSheet {
       flavor: game.i18n.localize("SW25.RevealMonsterData"),
     };
     chatData.flags = {};
-    chatData.content = `@UUID[Actor.${this.actor.id}]`;
+    chatData.content = `@UUID[Actor.${shown.id}]`;
 
     ChatMessage.create(chatData);
   }

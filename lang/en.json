@@ -1144,7 +1144,7 @@
 
     "revealFolder": {
       "name": "Folder for revealed monsters",
-      "hint": "When you reveal a monster's sheet to the players (reveal button, or Observer permission for all players), the monster is moved into the actor folder with this name, created if missing. Leave empty to keep monsters where they are."
+      "hint": "When you reveal a monster's sheet, a copy visible to all players is created in the actor folder with this name (created if missing). Your original stays where it is and stays private. Revealing it again does not make another copy. Leave empty to make the original itself visible instead."
     },
     "numberTokens": {
 
