@@ -22,8 +22,8 @@ const ELEMENT_WORDS = [
   [/earth|土|terra/i, "earth"],
   [/lightning|thunder|雷|fulmin|tuono|elettric/i, "thunder"],
   [/energy|純エネルギー|energia/i, "energy"],
-  [/slashing|断空|taglio|tagliente/i, "cut"],
-  [/bludgeoning|衝撃|impatto|urto/i, "impact"],
+  [/slashing|\bcut\b|断空|taglio|tagliente/i, "cut"],
+  [/bludgeoning|impact|衝撃|impatto|urto/i, "impact"],
   [/poison|毒|veleno/i, "poison"],
   [/disease|病気|malattia/i, "disease"],
   [/curse|呪い|maledizion/i, "curse"],
@@ -116,7 +116,12 @@ export function registerWeakPointSync() {
       const w = parseWeakPoint(actor.system.weakness);
       if (!w) ui.notifications.warn(game.i18n.format("SW25.WeakPoint.Unknown", { name: actor.name, text: actor.system.weakness || "-" }));
       else if (w.kind === "healing") ui.notifications.info(game.i18n.format("SW25.WeakPoint.Manual", { name: actor.name, text: w.text }));
-      else ui.notifications.info(game.i18n.format("SW25.WeakPoint.Active", { name: actor.name, text: w.text }));
+      else {
+        // Show the element with the system's own name ("Bludgeoning" in the book = "Impact" here).
+        const LABEL = { fire: "Fire", ice: "Ice", wind: "Wind", earth: "Earth", thunder: "Thunder", energy: "Energy", cut: "Cut", impact: "Impact", poison: "Poison", disease: "Disease", curse: "Curse", mental: "Mental" };
+        const el = w.kind === "element" && LABEL[w.element] ? ` → ${game.i18n.localize(`SW25.Item.${LABEL[w.element]}`)} +${w.value}` : "";
+        ui.notifications.info(game.i18n.format("SW25.WeakPoint.Active", { name: actor.name, text: w.text + el }));
+      }
     }
 
     const baseId = actor.isToken ? actor.token?.actorId : actor.id;
