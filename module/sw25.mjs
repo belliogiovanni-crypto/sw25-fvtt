@@ -26,6 +26,7 @@ import { preparePolyglot } from "./helpers/sw25languageprovider.mjs";
 import { Migrator } from "./helpers/migrator.mjs";
 import { registerDeleteGuard } from "./helpers/delete-guard.mjs";
 import { registerTokenNumbers } from "./helpers/token-numbers.mjs";
+import { registerRevealFolder } from "./helpers/reveal-folder.mjs";
 import { registerWeakPointSync } from "./helpers/weakpoint.mjs";
 import { registerEffectDurations, applyEffectsToActor } from "./helpers/effect-duration.mjs";
 import { registerEffectChips } from "./helpers/effect-chips.mjs";
@@ -578,6 +579,7 @@ Hooks.once("ready", async function () {
   effectMndResPC = game.settings.get("sw25", "effectMndResPC");
   registerDeleteGuard();
   registerTokenNumbers();
+  registerRevealFolder();
   registerWeakPointSync();
   registerEffectDurations();
   registerEffectChips();

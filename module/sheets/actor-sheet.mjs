@@ -1,3 +1,4 @@
+import { moveToRevealFolder } from "../helpers/reveal-folder.mjs";
 import {
   onManageActiveEffect,
   prepareActiveEffectCategories,
@@ -1770,6 +1771,8 @@ export class SW25ActorSheet extends foundry.appv1.sheets.ActorSheet {
         "ownership.default": CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER,
       });
     }
+    // Already visible: the update hook did not run, move it here.
+    else await moveToRevealFolder(actor);
 
     const speaker = ChatMessage.getSpeaker({ actor: this.actor });
 
