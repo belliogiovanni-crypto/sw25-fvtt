@@ -50,6 +50,11 @@
     "Spells": "Spells",
     "Effects": "Effects",
     "Effectslong": "Effects",
+    "WeakPoint": {
+      "Unknown": "\"{name}\": weak point not recognised (\"{text}\"), its bonus will not be added. Write it as in the book, e.g. \"Physical damage +2\", \"Fire damage +3\", \"Accuracy +1\".",
+      "Active": "\"{name}\": weak point active ({text}).",
+      "Manual": "\"{name}\": weak point \"{text}\" must be applied by hand."
+    },
     "EffectChip": {
       "Hint": "Drag onto a token to give it this effect, or click to give it to your targets",
       "NoTarget": "Drag the effect onto a token, or target one or more tokens and click it.",

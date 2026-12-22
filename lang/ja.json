@@ -24,6 +24,11 @@
     "Spells": "魔法",
     "Effects": "バフ",
     "Effectslong": "バフ・デバフ",
+    "WeakPoint": {
+      "Unknown": "「{name}」: 弱点を認識できません（「{text}」）。ボーナスは加算されません。",
+      "Active": "「{name}」: 弱点が有効です（{text}）。",
+      "Manual": "「{name}」: 弱点「{text}」は手動で適用してください。"
+    },
     "EffectChip": {
       "Hint": "トークンにドラッグして効果を付与、またはクリックで対象に付与",
       "NoTarget": "効果をトークンにドラッグするか、対象を選んでクリックしてください。",
