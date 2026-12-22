@@ -2,7 +2,7 @@
 import { SW25Actor } from "./documents/actor.mjs";
 import { SW25Item } from "./documents/item.mjs";
 import { SW25ActiveEffect } from "./documents/active-effect.mjs";
-import { SW25Combat, presetEnemyInitiative, decorateFactionHeaders } from "./documents/combat.mjs";
+import { SW25Combat, presetEnemyInitiative, decorateFactionHeaders, registerFactionInitiative } from "./documents/combat.mjs";
 import { decorateCombatTracker } from "./helpers/areas.mjs";
 // Import sheet classes.
 import { SW25ActorSheet } from "./sheets/actor-sheet.mjs";
@@ -26,6 +26,7 @@ import { preparePolyglot } from "./helpers/sw25languageprovider.mjs";
 import { Migrator } from "./helpers/migrator.mjs";
 import { registerDeleteGuard } from "./helpers/delete-guard.mjs";
 import { registerTokenNumbers } from "./helpers/token-numbers.mjs";
+import { registerRevealFolder } from "./helpers/reveal-folder.mjs";
 import { registerWeakPointSync } from "./helpers/weakpoint.mjs";
 import { registerEffectDurations, applyEffectsToActor } from "./helpers/effect-duration.mjs";
 import { registerEffectChips } from "./helpers/effect-chips.mjs";
@@ -62,6 +63,7 @@ Hooks.on("renderCombatTracker", (app, html) => {
   decorateCombatTracker(app, html);
 });
 Hooks.on("preCreateCombatant", (combatant, data) => presetEnemyInitiative(combatant, data));
+registerFactionInitiative();
 Hooks.on("updateToken", (doc, changes) => {
   if (("x" in changes || "y" in changes) && game.combats?.viewed?.combatants?.some((c) => c.tokenId === doc.id)) ui.combat?.render();
 });
@@ -577,6 +579,7 @@ Hooks.once("ready", async function () {
   effectMndResPC = game.settings.get("sw25", "effectMndResPC");
   registerDeleteGuard();
   registerTokenNumbers();
+  registerRevealFolder();
   registerWeakPointSync();
   registerEffectDurations();
   registerEffectChips();

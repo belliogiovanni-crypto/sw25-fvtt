@@ -16,18 +16,18 @@
 
 // Weak point text -> element keys used by the damage tags (SW25.elementProps).
 const ELEMENT_WORDS = [
-  [/fire|炎/i, "fire"],
-  [/water|ice|水|氷/i, "ice"],
-  [/wind|風/i, "wind"],
-  [/earth|土/i, "earth"],
-  [/lightning|thunder|雷/i, "thunder"],
-  [/energy|純エネルギー/i, "energy"],
-  [/slashing|断空/i, "cut"],
-  [/bludgeoning|衝撃/i, "impact"],
-  [/poison|毒/i, "poison"],
-  [/disease|病気/i, "disease"],
-  [/curse|呪い/i, "curse"],
-  [/psychic|mental|精神/i, "mental"],
+  [/fire|炎|fuoco/i, "fire"],
+  [/water|ice|水|氷|acqua|ghiaccio/i, "ice"],
+  [/wind|風|vento/i, "wind"],
+  [/earth|土|terra/i, "earth"],
+  [/lightning|thunder|雷|fulmin|tuono|elettric/i, "thunder"],
+  [/energy|純エネルギー|energia/i, "energy"],
+  [/slashing|\bcut\b|断空|taglio|tagliente/i, "cut"],
+  [/bludgeoning|impact|衝撃|impatto|urto/i, "impact"],
+  [/poison|毒|veleno/i, "poison"],
+  [/disease|病気|malattia/i, "disease"],
+  [/curse|呪い|maledizion/i, "curse"],
+  [/psychic|mental|精神|psichic/i, "mental"],
 ];
 
 /**
@@ -36,14 +36,15 @@ const ELEMENT_WORDS = [
  */
 export function parseWeakPoint(text) {
   if (!text || typeof text !== "string") return null;
-  const t = text.trim();
+  // Accept the label copied with the value ("Weak Point: Physical damage +2 points").
+  const t = text.trim().replace(/^(weak\s*point|weakness|punto\s+debole|弱点)\s*[:：]\s*/i, "");
   const num = t.match(/[+＋]\s*(\d+)/);
   const value = num ? Number(num[1]) : 0;
   if (!value) return null;
-  if (/recovery|回復/i.test(t)) return { kind: "healing", value, text: t };
-  if (/accuracy|命中/i.test(t)) return { kind: "accuracy", value, text: t };
-  if (/physical|物理/i.test(t)) return { kind: "physical", value, text: t };
-  if (/^\s*magic(al)?\s+damage|^\s*魔法ダメージ/i.test(t)) return { kind: "magic", value, text: t };
+  if (/recovery|回復|recupero|guarigion|\bcure?\b/i.test(t)) return { kind: "healing", value, text: t };
+  if (/accuracy|命中|precisione/i.test(t)) return { kind: "accuracy", value, text: t };
+  if (/physical|物理|fisic/i.test(t)) return { kind: "physical", value, text: t };
+  if (/(^|[^a-z])magic(al)?\s+damage|^\s*魔法ダメージ|dann[oi]\s+magic/i.test(t)) return { kind: "magic", value, text: t };
   for (const [re, key] of ELEMENT_WORDS) {
     if (re.test(t)) return { kind: "element", value, element: key, text: t };
   }
@@ -109,6 +110,19 @@ export function registerWeakPointSync() {
     if (userId !== game.user.id || options.sw25WeakSync) return;
     const value = foundry.utils.getProperty(changes, "system.weakapply");
     if (value === undefined) return;
+
+    // Say what will be applied, so an unreadable weak point text is noticed at once.
+    if (value) {
+      const w = parseWeakPoint(actor.system.weakness);
+      if (!w) ui.notifications.warn(game.i18n.format("SW25.WeakPoint.Unknown", { name: actor.name, text: actor.system.weakness || "-" }));
+      else if (w.kind === "healing") ui.notifications.info(game.i18n.format("SW25.WeakPoint.Manual", { name: actor.name, text: w.text }));
+      else {
+        // Show the element with the system's own name ("Bludgeoning" in the book = "Impact" here).
+        const LABEL = { fire: "Fire", ice: "Ice", wind: "Wind", earth: "Earth", thunder: "Thunder", energy: "Energy", cut: "Cut", impact: "Impact", poison: "Poison", disease: "Disease", curse: "Curse", mental: "Mental" };
+        const el = w.kind === "element" && LABEL[w.element] ? ` → ${game.i18n.localize(`SW25.Item.${LABEL[w.element]}`)} +${w.value}` : "";
+        ui.notifications.info(game.i18n.format("SW25.WeakPoint.Active", { name: actor.name, text: w.text + el }));
+      }
+    }
 
     const baseId = actor.isToken ? actor.token?.actorId : actor.id;
     if (!baseId) return;

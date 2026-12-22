@@ -77,79 +77,34 @@ export class SW25Combat extends Combat {
     // Faction initiative (CR I p. 105, 121-123, 390): only the PCs roll. Monsters use their fixed
     // Initiative value. The best PC result is compared with the highest enemy value; ties go to the PCs.
     // Double 6 counts only as 12 (no automatic success); double 1 is an automatic failure.
+    // A player may only update the combatants they own: everything else (enemy values, which faction
+    // goes first, the turn) is done by the active GM in decideFactionOrder, triggered by the update.
     const updates = [];
-    const rolled = new Map();
     for (const id of ids) {
       const combatant = this.combatants.get(id);
       const actor = combatant?.actor;
-      if (!actor) continue;
+      if (!actor || !combatant.isOwner) continue;
       if (factionOf(combatant) === "pc") {
         const roll = new Roll(actor.system.initiativeFormula || "2d6", actor.getRollData());
         await roll.evaluate();
         const dice = roll.dice?.[0]?.results?.map((r) => r.result) ?? [];
         const fumble = dice.length === 2 && dice.every((r) => r === 1);
-        rolled.set(id, { initiative: roll.total, fumble });
         updates.push({ _id: id, initiative: roll.total, "flags.sw25.fumble": fumble });
         const flavor = `${actor.name} - ${effectInitPC}${fumble ? ` (${game.i18n.localize("SW25.FactionInitiative.Fumble")})` : ""}`;
         await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor, token: combatant.token }), flavor });
       } else {
-        const value = Number(actor.system.preemptive) || 0;
-        rolled.set(id, { initiative: value, fumble: false });
-        updates.push({ _id: id, initiative: value, "flags.sw25.fumble": false });
+        updates.push({ _id: id, initiative: Number(actor.system.preemptive) || 0, "flags.sw25.fumble": false });
       }
     }
-
-    // Enemies not rolled yet get their fixed Initiative value too, so the tracker never shows their die.
-    for (const c of this.combatants) {
-      if (rolled.has(c.id) || !c.actor || factionOf(c) === "pc" || Number.isNumeric(c.initiative)) continue;
-      const value = Number(c.actor.system.preemptive) || 0;
-      rolled.set(c.id, { initiative: value, fumble: false });
-      updates.push({ _id: c.id, initiative: value, "flags.sw25.fumble": false });
-    }
-
-    // Decide which faction acts first, using every combatant in the encounter.
-    const valueOf = (c) => rolled.get(c.id) ?? { initiative: c.initiative, fumble: !!c.getFlag("sw25", "fumble") };
-    let bestPc = null;
-    let bestEnemy = null;
-    for (const c of this.combatants) {
-      if (!c.actor) continue;
-      if (factionOf(c) === "pc") {
-        const v = valueOf(c);
-        if (!Number.isNumeric(v.initiative)) continue;
-        const score = v.fumble ? -Infinity : v.initiative;
-        if (!bestPc || score > bestPc.score) bestPc = { c, score, shown: v.initiative, fumble: v.fumble };
-      } else {
-        const value = Number(c.actor.system.preemptive) || 0;
-        if (!bestEnemy || value > bestEnemy.score) bestEnemy = { c, score: value };
-      }
-    }
-
-    if (bestPc) {
-      const pcFirst = !bestEnemy || bestPc.score >= bestEnemy.score;
-      if (this.getFlag("sw25", "pcFirst") !== pcFirst) await this.setFlag("sw25", "pcFirst", pcFirst);
-      const L = (k) => game.i18n.localize(k);
-      const pcTxt = `${bestPc.c.name} ${bestPc.shown}${bestPc.fumble ? ` (${L("SW25.FactionInitiative.Fumble")})` : ""}`;
-      const enTxt = bestEnemy ? `${bestEnemy.c.name} ${bestEnemy.score}` : "-";
-      const result = pcFirst ? L("SW25.FactionInitiative.PcFirst") : L("SW25.FactionInitiative.EnemyFirst");
-      await ChatMessage.create({
-        speaker: { alias: L("SW25.FactionInitiative.Title") },
-        content: `<p><b>${L("SW25.FactionInitiative.Title")}</b></p><p>${L("SW25.FactionInitiative.BestPc")}: ${pcTxt}<br>${L("SW25.FactionInitiative.BestEnemy")}: ${enTxt}</p><p><b>${result}</b></p>`,
-      });
-    }
-
     if (updates.length > 0) await this.updateEmbeddedDocuments("Combatant", updates);
-    if (this.started && options.updateTurn !== false) {
-      const current = this.combatant?.id;
-      this.setupTurns();
-      const idx = this.turns.findIndex((t) => t.id === current);
-      if (idx >= 0 && idx !== this.turn) await this.update({ turn: idx });
-    }
+    // The GM's own client gets no updateCombatant echo for a no-op update, so decide here as well.
+    if (game.user === game.users.activeGM) await decideFactionOrder(this);
     return this;
   }
 
   /** The original behaviour: every combatant rolls its own initiative and acts in that order. */
   async _rollIndividualInitiative(ids) {
-    const combatants = ids.map((id) => this.combatants.get(id));
+    const combatants = ids.map((id) => this.combatants.get(id)).filter((c) => c?.isOwner);
     const updates = [];
     for (const combatant of combatants) {
       const actor = combatant?.actor;
@@ -187,6 +142,7 @@ export class SW25Combat extends Combat {
   /** A new encounter starts without a decided faction order. */
   async resetAll(options) {
     if (this.getFlag("sw25", "pcFirst") !== undefined) await this.unsetFlag("sw25", "pcFirst");
+    if (this.getFlag("sw25", "factionSignature") !== undefined) await this.unsetFlag("sw25", "factionSignature");
     return super.resetAll(options);
   }
 }
@@ -221,4 +177,80 @@ export function decorateFactionHeaders(app, html) {
     h.textContent = game.i18n.localize(`SW25.FactionInitiative.${first ? "First" : "Then"}`) + " " + game.i18n.localize(`SW25.FactionInitiative.${f === "pc" ? "Pcs" : "Enemies"}`);
     li.parentElement.insertBefore(h, li);
   }
+}
+
+/**
+ * Active GM only: give enemies their fixed Initiative value, decide which faction acts first and
+ * keep the current turn on the same combatant. Posts the result to chat only when it changes.
+ * @param {Combat} combat
+ */
+export async function decideFactionOrder(combat) {
+  if (!factionMode() || !combat || game.user !== game.users.activeGM) return;
+
+  const enemyUpdates = [];
+  for (const c of combat.combatants) {
+    if (!c.actor || factionOf(c) === "pc" || Number.isNumeric(c.initiative)) continue;
+    enemyUpdates.push({ _id: c.id, initiative: Number(c.actor.system.preemptive) || 0, "flags.sw25.fumble": false });
+  }
+  if (enemyUpdates.length) await combat.updateEmbeddedDocuments("Combatant", enemyUpdates, { sw25FactionSync: true });
+
+  let bestPc = null;
+  let bestEnemy = null;
+  for (const c of combat.combatants) {
+    if (!c.actor) continue;
+    if (factionOf(c) === "pc") {
+      if (!Number.isNumeric(c.initiative)) continue;
+      const fumble = !!c.getFlag("sw25", "fumble");
+      const score = fumble ? -Infinity : c.initiative;
+      if (!bestPc || score > bestPc.score) bestPc = { c, score, shown: c.initiative, fumble };
+    } else {
+      const value = Number(c.actor.system.preemptive) || 0;
+      if (!bestEnemy || value > bestEnemy.score) bestEnemy = { c, score: value };
+    }
+  }
+  if (!bestPc) return;
+
+  const pcFirst = !bestEnemy || bestPc.score >= bestEnemy.score;
+  const signature = `${bestPc.c.id}:${bestPc.shown}:${bestPc.fumble}|${bestEnemy?.c.id ?? ""}:${bestEnemy?.score ?? ""}|${pcFirst}`;
+  if (combat.getFlag("sw25", "factionSignature") === signature) return;
+
+  const current = combat.combatant?.id;
+  await combat.update({ "flags.sw25.pcFirst": pcFirst, "flags.sw25.factionSignature": signature });
+
+  const L = (k) => game.i18n.localize(k);
+  const pcTxt = `${bestPc.c.name} ${bestPc.shown}${bestPc.fumble ? ` (${L("SW25.FactionInitiative.Fumble")})` : ""}`;
+  const enTxt = bestEnemy ? `${bestEnemy.c.name} ${bestEnemy.score}` : "-";
+  const result = pcFirst ? L("SW25.FactionInitiative.PcFirst") : L("SW25.FactionInitiative.EnemyFirst");
+  await ChatMessage.create({
+    speaker: { alias: L("SW25.FactionInitiative.Title") },
+    content: `<p><b>${L("SW25.FactionInitiative.Title")}</b></p><p>${L("SW25.FactionInitiative.BestPc")}: ${pcTxt}<br>${L("SW25.FactionInitiative.BestEnemy")}: ${enTxt}</p><p><b>${result}</b></p>`,
+  });
+
+  if (combat.started && current) {
+    combat.setupTurns();
+    const idx = combat.turns.findIndex((t) => t.id === current);
+    if (idx >= 0 && idx !== combat.turn) await combat.update({ turn: idx });
+  }
+}
+
+/** Hooks for faction initiative: the GM reacts to players' rolls, every client re-sorts on a new order. */
+export function registerFactionInitiative() {
+  const pending = new Map();
+  Hooks.on("updateCombatant", (combatant, changed, options) => {
+    if (options?.sw25FactionSync || !factionMode() || game.user !== game.users.activeGM) return;
+    if (!("initiative" in changed) && !foundry.utils.hasProperty(changed, "flags.sw25.fumble")) return;
+    const combat = combatant.parent;
+    if (!combat) return;
+    // One decision for a whole batch of rolls ("Roll All", several players at once).
+    clearTimeout(pending.get(combat.id));
+    pending.set(combat.id, setTimeout(() => {
+      pending.delete(combat.id);
+      decideFactionOrder(combat).catch((e) => console.error("sw25 | faction initiative", e));
+    }, 250));
+  });
+  Hooks.on("updateCombat", (combat, changed) => {
+    if (!foundry.utils.hasProperty(changed, "flags.sw25.pcFirst")) return;
+    combat.setupTurns();
+    if (combat === game.combats?.viewed) ui.combat?.render();
+  });
 }

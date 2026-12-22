@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2.4.1-v14.21 (unofficial)
+- Fix: players could not roll Initiative from the combat tracker with faction initiative on. The roll also tried to change enemy combatants and the encounter, which only the GM may do, so the player's own result was never saved. Players now update only their own combatant; the active GM's client then fills in the enemies' fixed values, decides which faction acts first and posts the result (only when it changes).
+- The spell damage types 断空 / 衝撃 are now named "Cut" and "Impact" (literal translations) instead of "Slashing" and "Bludgeoning", which were mistaken for edged and blunt weapons. Weak point texts written either way are still recognised.
+- Weak points: texts in Italian and texts starting with "Weak Point:" are recognised. Ticking the box shows what will be applied, or warns if the text is not understood.
+- New setting "Folder for revealed monsters" (default "Compendio"): revealing a monster's sheet creates a copy visible to all players in that actor folder (created if missing); the original stays private where it was. Revealing again does not duplicate it. Empty = old behaviour (the original is made visible).
+- system.json: verified on Foundry v14 (removes the "compatibility risk" warning).
+
 ## 2.4.1-v14.20 (unofficial)
 - Fix: the modifier summary on the sheet (and the Defense / Damage Reduction totals shown next to them) counted every effect on the actor's items, including those meant for others ("Transfer to actor" off), such as a Conjurer's Dark Mist or Enchant Weapon. The caster's sheet then listed modifiers it did not really have. The summary now counts only effects that actually apply to the owner. Rolls were not affected.
 

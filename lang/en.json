@@ -50,6 +50,11 @@
     "Spells": "Spells",
     "Effects": "Effects",
     "Effectslong": "Effects",
+    "WeakPoint": {
+      "Unknown": "\"{name}\": weak point not recognised (\"{text}\"), its bonus will not be added. Write it as in the book, e.g. \"Physical damage +2\", \"Fire damage +3\", \"Accuracy +1\".",
+      "Active": "\"{name}\": weak point active ({text}).",
+      "Manual": "\"{name}\": weak point \"{text}\" must be applied by hand."
+    },
     "EffectChip": {
       "Hint": "Drag onto a token to give it this effect, or click to give it to your targets",
       "NoTarget": "Drag the effect onto a token, or target one or more tokens and click it.",
@@ -365,8 +370,8 @@
       "Wind": "Wind",
       "Thunder": "Lightning",
       "Energy": "Energy",
-      "Cut": "Slashing",
-      "Impact": "Bludgeoning",
+      "Cut": "Cut",
+      "Impact": "Impact",
       "Poison": "Poison",
       "Disease": "Disease",
       "Mental": "Psychic",
@@ -1137,6 +1142,10 @@
 
   "SETTING": {
 
+    "revealFolder": {
+      "name": "Folder for revealed monsters",
+      "hint": "When you reveal a monster's sheet, a copy visible to all players is created in the actor folder with this name (created if missing). Your original stays where it is and stays private. Revealing it again does not make another copy. Leave empty to make the original itself visible instead."
+    },
     "numberTokens": {
 
       "name": "Number identical monsters",
